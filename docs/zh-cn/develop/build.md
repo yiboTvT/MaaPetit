@@ -36,7 +36,7 @@ pnpm run dev:app
 
 ## Linux 开发与运行（实验性）
 
-Linux 支持桌面客户端（Tauri 2 + WebKitGTK）、Linux 控制器连接与 Python Agent 任务执行；目前不生成 Linux 发行安装包，也不改动 Windows 默认构建链路与 `scripts/build.ps1`。
+Linux 支持桌面客户端（Tauri 2 + WebKitGTK）、Linux 控制器连接与 Python Agent 任务执行；不生成 Linux 发行**安装包**，但发版时 Windows 工作流会在 `publish` 成功后调用 `build-linux.yml`，把 `MaaPetit-*-linux-x86_64.tar.gz` 便携包挂到同一个 GitHub Release（详见 [测试、CI 与发布](testing-and-ci.md)）。`scripts/build.ps1` 的 Windows 默认链路不受影响。
 
 ### 系统依赖
 
@@ -101,7 +101,7 @@ pnpm run build:app                                      # release: client/src-ta
 - **新版界面（#297）的 Linux 实机走查记录**（2026-12-11，Fedora 45 / GNOME Shell 51.1 / Wayland / WebKitGTK 2.54.3 / 3072×1920 @2x）：
   - 已验证：`:has()`、`color-mix()`、`backdrop-filter`、`@container`、`dvh`、`light-dark()`、`oklch()`、`accent-color`、`scrollbar-width` 全部可用；系统深色模式（`gsettings color-scheme prefer-dark`）能被 WebKit 正确感知；中文字形正常无豆腐块；850 / 1024 / 1280 三档窗口宽度均无横向溢出（`scrollWidth == innerWidth`）；原生标题栏下 `--mp-titlebar-height` 恒为 0，引导页与遮罩层对齐正确。
   - **未覆盖**：X11 会话未实测；托盘图标在未装 AppIndicator 扩展的 GNOME 上是否可见未实测；真机 Portal 屏幕捕获授权弹窗未实测。
-- **Linux 暂不发布可安装的更新包**：GitHub Release 只有 Windows 产物（`.github/workflows/build-linux.yml` 为手动触发），Mirror酱对 `os=linux` 返回 `code 8001`。因此 Linux 上「检查更新」只比对版本号，不提供下载/安装入口；发布 Linux 包后把 `client/src/services/updateService.ts` 的 `platformHasInstallableUpdate()` 改回 `true` 即可恢复。
+- **Linux 暂不发布可安装的更新包**：Release 里的 Linux 产物只有 `MaaPetit-*-linux-x86_64.tar.gz` 便携包，没有增量补丁与校验清单，也没有安装器（`.github/workflows/build-linux.yml` 由 `build-windows.yml` 在 `publish` 成功后以 `workflow_call` 调用，也可手动 `workflow_dispatch`），Mirror酱对 `os=linux` 返回 `code 8001`。因此 Linux 上「检查更新」只比对版本号，不提供下载/安装入口；发布 Linux 包后把 `client/src/services/updateService.ts` 的 `platformHasInstallableUpdate()` 改回 `true` 即可恢复。
 - **Wayland 下全局快捷键不可靠**：`tauri-plugin-global-shortcut` 的 Linux 实现是 X11 `XGrabKey`，抓不到 Wayland 原生窗口的按键，注册会「成功」但按下去没反应。后端启动时会把会话类型注入 `window.__MAAPETIT_SESSION__`，设置页据此在 Wayland 会话下给出提示，建议改用应用内按钮或托盘菜单。鼠标侧键/中键仅 Windows 可用（`set_mouse_hotkeys` 整体在 `#[cfg(windows)]` 内）。
 - 控制器选型、Flatpak 启动器配合 Gamescope 包装以及 Portal 权限排错见[连接、画面与 HDR](../manual/connection.md#linuxgnome-wayland连接与验证)与[常见问题与排障](../manual/faq.md#linuxgnome-wayland常见问题)。
 
@@ -177,9 +177,9 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1 -Action Build
 
 - CPython 嵌入式包（`python_embed_sha256`）：按 `.python-version` 推导 `python-{version}-embed-amd64.zip`
 
-根目录 `pyproject.toml` 与 `uv.lock` 作为全部 Python 依赖及 MaaFramework 原生动态库的单一真源（`[project].dependencies` 仅包含 6 个运行时依赖，`pillow` 等发版/开发辅助依赖隔离在 `[dependency-groups]` 中，不会进入运行包）：
+根目录 `pyproject.toml` 与 `uv.lock` 作为全部 Python 依赖及 MaaFramework 原生动态库的单一真源（`[project].dependencies` 仅包含 4 个运行时依赖，`pillow` 等发版/开发辅助依赖隔离在 `[dependency-groups]` 中，不会进入运行包）：
 
-- `maafw==5.14.2`、`MaaAgentBinary==1.0.1`、`numpy==1.26.4`、`opencv-python==4.10.0.84`、`scipy==1.13.1`、`StrEnum==0.4.15`
+- `maafw==5.14.2`、`maaagentbinary==1.0.1`、`numpy==1.26.4`、`opencv-python==4.10.0.84`
 
 `scripts/release.py`（Windows）与 `scripts/package_linux.py`（Linux）在打包时执行 `uv export --frozen --no-default-groups` 并通过 `uv pip install --target --require-hashes --only-binary :all:` 安装锁定 wheel 与本地 `maapetit` 包，随后将 `site-packages/maa/bin` 与 `MaaAgentBinary` 直接移至运行包根目录的 `maafw/`（零重复下载、零重复副本）。升级 `maafw` 等依赖只需更新 `pyproject.toml` 并执行 `uv lock`；仅升级嵌入式 CPython 版本时需同步更新 `.python-version` 与 `build/runtime.lock.json`。
 

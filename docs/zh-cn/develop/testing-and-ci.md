@@ -68,10 +68,12 @@ cargo test --locked
 | `ci.yml` | `CI` | 针对 `main` 的 `push` 与 `pull_request` | 执行 `preflight` 并按改动范围并行运行 `python-checks`、`client-checks`、`rust-checks`，最终由 `CI Gate` 汇总门禁结果。普通推送和 PR 仅运行此检查，不触发安装包编译。 |
 | `pr-frontend-screenshot.yml` | `PR Frontend Screenshot Check` | 针对 `main` 的 `pull_request`（含编辑正文与标签变更） | 运行 `.github/scripts/pr_frontend_screenshot_check.py`，对改动 `client/src/` 或 `client/index.html` 的非 Draft PR 检查正文是否附带界面截图（纯单测自动放行，纯逻辑改动可用 `no-ui-change: <原因>` 或 `no-screenshot-needed` 标签豁免，仅需只读权限）。 |
 | `tracking-issue-sync.yml` | `Tracking Issue Sync` | Issue 变更、`main` 分支 `push` 及手动 `workflow_dispatch` | 运行 `.github/scripts/tracking_issue_sync.py`，自动同步追踪帖的 `Part of #N` 关联项、原生 Sub-issue 挂载与复选框状态（不依赖 `pull_request_target`）。 |
-| `build-windows.yml` | `Build Windows x64` | `main` 或 `release/*` 分支手动 `workflow_dispatch`（可选 `version` 参数） | 执行 `prepare`（定稿版本号与 `CHANGELOG.md`）-> `build`（`windows-2022` 带四层缓存运行 `scripts/build.ps1 -Action Package`）-> `publish`（校验哈希、生成增量包、创建 Git 标签并公开 GitHub Release）。 |
+| `build-windows.yml` | `Build Windows x64` | `main` 或 `release/*` 分支手动 `workflow_dispatch`（可选 `version` 参数） | 执行 `prepare`（定稿版本号与 `CHANGELOG.md`）-> `build`（`windows-2022` 带四层缓存运行 `scripts/build.ps1 -Action Package`）-> `publish`（校验哈希、生成增量包、创建 Git 标签并公开 GitHub Release）-> `mirrors` / `linux`（`published == true` 时分别调用同步与 Linux 打包工作流）。 |
+| `build-linux.yml` | `Build Linux x86_64` | `workflow_call`（由 `build-windows.yml` 的 `linux` 任务传入 `ref` 与 `release_tag`）或手动 `workflow_dispatch`（可选 `release_tag` / `create_release`） | 在 `ubuntu-24.04` 上构建 `MaaPetit-*-linux-x86_64.tar.gz` 便携包并作为 Actions 产物上传；给了 `release_tag` 时挂到同版本 Release，标签不存在且 `create_release` 为真时创建 prerelease。只产出便携包，不产出安装器与增量补丁。 |
 | `sync-update-mirrors.yml` | `Sync update mirrors` | `workflow_call` 或手动 `workflow_dispatch`（可选 `tag` 参数） | 读取 `build/update-mirrors.json`，在启用 `sourceforge_project` 时通过 SSH 同步完整包、增量包、校验文件与 `releases.json`。 |
-| `mirrorchyan_release.yml` | `mirrorchyan_release` | 发版成功后自动触发或手动 `workflow_dispatch` | 在官方仓库 `architect9331/MaaPetit` 下将最新 `MaaPetit-v*-win-x86_64.zip` 上传至 Mirror酱分发节点。 |
-| `mirrorchyan_release_note.yml` | `mirrorchyan_release_note` | 发版成功后自动触发或手动 `workflow_dispatch` | 将对应标签的 Release 更新说明同步至 Mirror酱。 |
+| `mirrorchyan_release.yml` | `mirrorchyan_release` | 发版成功后自动触发或手动 `workflow_dispatch` | 在 `ubuntu-24.04` 上将最新 `MaaPetit-v*-win-x86_64.zip` 上传至 Mirror酱分发节点（仓库 `architect9331/MaaPetit`）。 |
+| `mirrorchyan_release_note.yml` | `mirrorchyan_release_note` | 发版成功后自动触发或手动 `workflow_dispatch` | 在 `ubuntu-24.04` 上将对应标签的 Release 更新说明同步至 Mirror酱。 |
+| `antispam-guard.yml` | `Anti-Spam Malware Guard` | `issue_comment` 与 `pull_request_review_comment` 的 `created` / `edited` | 在 `ubuntu-24.04` 上用 `github-script` 扫描外部贡献者评论里的远程执行投放语句，命中即删除评论（仓库 owner 为 `architect9331` 时才生效）。 |
 
 ## GitHub 发布流程与版本定稿规则
 

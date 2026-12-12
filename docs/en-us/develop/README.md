@@ -36,7 +36,7 @@ MaaPetit/
 | C++ Toolchain | Visual Studio 2022 + Windows SDK | Desktop development with C++ workload |
 | Build-host Python | `3.12.10` (`>= 3.11`) | `.python-version` / managed by `uv` |
 | Embedded Python | `3.12.10` | `.python-version` & `build/runtime.lock.json` |
-| Python Runtime Wheels | 6 pinned packages | `pyproject.toml` & `uv.lock` |
+| Python Runtime Wheels | 4 pinned packages | `pyproject.toml` & `uv.lock` |
 | MaaFramework SDK | `5.14.2` | `build/runtime.lock.json` |
 | OCR Models | PP-OCRv6 small | `build/resource-models.lock.json` |
 

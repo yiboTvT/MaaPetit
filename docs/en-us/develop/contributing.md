@@ -30,18 +30,23 @@ Before starting implementation, please coordinate briefly so multiple contributo
 Run all applicable automated checks locally before opening your pull request:
 
 ```powershell
-# Always run manifest, hash, i18n, docs, and unit tests
-uv run --frozen python scripts/release.py check
+# Manifest, version, lockfile, doc and offline unit checks
+uv run --no-project python scripts/release.py check
+uv sync --frozen
+uv run --frozen ty check
 uv run --frozen pytest
 
 # Run when modifying client/src/ (attach screenshots of the built UI in the PR)
 cd client && pnpm install --frozen-lockfile && pnpm run build && pnpm test
 
 # Run when modifying client/src-tauri/
-cd client/src-tauri && cargo check --locked && cargo test --locked
+cargo check --manifest-path client/src-tauri/Cargo.toml --locked
+cargo test --manifest-path client/src-tauri/Cargo.toml --lib --locked
 ```
 
-Whenever a PR touches `client/src/` frontend code, you must attach screenshots of the built UI in the PR description.
+These mirror `ci.yml`: `preflight` runs `scripts/release.py check`, validates the `.github/` YAML files, and runs `tests/test_docs_and_mcp.py` when doc, `ai/`, or `src/maapetit/mcp.py` paths change; `python-checks` runs `uv sync --frozen` → `ty check` → `pytest`; `client-checks` runs install → build → test; `rust-checks` runs `cargo check --locked` → `cargo test --lib --locked`.
+
+Whenever a PR touches `client/src/` frontend code, you must attach screenshots of the built UI in the PR description; purely logical changes can opt out with `no-ui-change: <reason>` (see `.github/workflows/pr-frontend-screenshot.yml`).
 
 ### Mandatory In-Game Verification
 

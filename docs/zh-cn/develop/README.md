@@ -13,7 +13,7 @@ MaaPetit/
 |   |-- i18n/                 # 任务与选项的多语言字典（zh_cn.json / en_us.json）
 |   |-- image/                # UI 模板匹配素材
 |   |-- model/                # PP-OCRv6 small 模型及鱼影检测、海岸分割 ONNX 模型
-|   `-- pipeline/             # MaaFramework 流水线节点定义（5 个 JSON 文件）
+|   `-- pipeline/             # MaaFramework 流水线节点定义（6 个 JSON 文件）
 |-- src/maapetit/             # Python 3.12 包：paths.py、mcp.py 与 agent/（动作、视觉、寻路、ONNX）
 |-- client/
 |   |-- src/                  # React 19 + TypeScript + Zustand 桌面与 Web 共用前端
@@ -38,7 +38,7 @@ MaaPetit/
 | Rust 工具链 | `1.99.0` (MSVC) | `rust-toolchain.toml` | Tauri 桌面端构建启用 `Cargo.lock` 与 `--locked` |
 | 构建机 Python / uv | `3.12.10` (`>= 3.11`) | `.python-version` / `uv` | `uv` 自动准备 `3.12.10` 并按 `uv.lock` 同步环境 |
 | 内嵌运行包 Python | `3.12.10` | `.python-version` 与 `build/runtime.lock.json` | 发行包自带独立 `python-3.12.10-embed-amd64.zip`，通过 `uv` 写入锁定 wheels |
-| Python 运行时 Wheels | 6 个锁定包 | `pyproject.toml` 与 `uv.lock` | 跨平台锁文件，`[dependency-groups]` 与运行包严格隔离 |
+| Python 运行时 Wheels | 4 个锁定包 | `pyproject.toml` 与 `uv.lock` | 跨平台锁文件，`[dependency-groups]` 与运行包严格隔离 |
 | MaaFramework SDK | `5.14.2` | `build/runtime.lock.json` | Python `maafw` wheel 与原生 DLL 均为 `5.14.2`；Rust 绑定 `maa-framework 1.22.0` |
 | 前端框架 | React `19.1.0` + Vite `7.0.4` | `client/package.json` | 配合 Tailwind CSS `4.1.18` 与 Zustand `5.0.10` |
 

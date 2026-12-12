@@ -14,7 +14,7 @@ MaaPetit 运行期由四个层次协同工作：前端界面负责配置管理�
 +-------------------------------------------------------------------------+
 |                 Tauri 2 Rust 宿主 mxu (client/src-tauri/)               |
 |  +---------------------------+  +------------------+  +---------------+ |
-|  | commands/ (26 个命令模块) |  | hdr/ (7 个模块)  |  | web_server.rs | |
+|  | commands/ (32 个命令模块) |  | hdr/ (7 个模块)  |  | web_server.rs | |
 |  | 实例生命周期 / 在线增量更新|  | WGC FP16 + D3D11 |  | Axum :12701   | |
 |  | Sentry 匿名遥测 / 统计读写 |  | CustomController |  | ws_broadcast  | |
 |  +-------------+-------------+  +--------+---------+  +---------------+ |
@@ -34,7 +34,7 @@ MaaPetit 运行期由四个层次协同工作：前端界面负责配置管理�
 +-------------------------------------------------------------------------+
 |                Python 3.12.10 Agent (maapetit.agent)                    |
 |  registration.py -> task_control.py (前后台协同) + mouse_guard.py       |
-|  action/* (21 项注册动作) | recognition/ui_template.py                  |
+|  action/* (24 项注册动作) | recognition/ui_template.py                  |
 |  navigation/* (5 模块)    | ort_ctypes.py -> maafw/onnxruntime_maa.dll  |
 +-------------------------------------------------------------------------+
 ```
@@ -51,7 +51,7 @@ MaaPetit 运行期由四个层次协同工作：前端界面负责配置管理�
 
 桌面二进制包名为 `mxu`（构建后在发布包中重命名为 `MaaPetit.exe`）。除 `lib.rs` 与 `main.rs` 外，主要模块包括：
 
-- `commands/`（26 个子模块）：封装 MaaFramework 实例管理（`maa_core.rs`、`maa_agent.rs`）、在线增量更新与多线路测速（`update.rs`、`update_mirrors.rs`）、钓鱼统计（`fishing_stats.rs`）、失败现场打包上传（`task_diagnostics.rs`、`diagnostic_upload.rs`）和匿名遥测（`telemetry.rs`）。
+- `commands/`（32 个子模块，由 `commands/mod.rs` 声明）：封装 MaaFramework 实例管理（`maa_core.rs`、`maa_agent.rs`）、在线增量更新与多线路测速（`update.rs`、`update_mirrors.rs`）、钓鱼统计（`fishing_stats.rs`）、失败现场打包上传（`task_diagnostics.rs`、`diagnostic_upload.rs`）和匿名遥测（`telemetry.rs`）。
 - `mouse_guard.rs`：在独立线程维护 Windows `WH_MOUSE_LL` 低级鼠标钩子，通过共享内存与 Python Agent 协同保护点击瞬间不被物理手部移动带偏。
 - `webview2/`（`detection.rs`、`dialog.rs`、`install.rs`、`mod.rs`）：启动前探测系统 WebView2 Runtime，缺失时弹窗引导下载。
 - **受限环境兼容细节**：`Cargo.toml` 中 `tauri-plugin-http` 显式关闭默认 `cookies` 特性，避免插件初始化时在 `%LOCALAPPDATA%\org.maapetit.desktop\.cookies` 触发权限异常（`os error 5`）导致客户端启动崩溃。

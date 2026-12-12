@@ -37,11 +37,15 @@
 在提交 PR 前，请先在本机通过以下命令（详见 [测试、CI 与发布](testing-and-ci.md)）：
 
 ```powershell
-uv run --frozen python scripts/release.py check
+uv run --no-project python scripts/release.py check
+uv sync --frozen
+uv run --frozen ty check
 uv run --frozen pytest
 ```
 
-若改动涉及 `client/src/` 前端代码，额外运行 `pnpm --dir client run build` 与 `pnpm --dir client test`，并在 PR 描述中**务必附上打包构建后的实际界面截图**；若涉及 `client/src-tauri/` Rust 代码，额外运行 `cargo check --manifest-path client/src-tauri/Cargo.toml --locked` 与 `cargo test`。为新增的复杂识别逻辑、过滤规则或状态机补充对应的 `tests/test_*.py` 离线单测能显著加快合入速度。
+与 `ci.yml` 的 `python-checks` 一致：清单/版本号/锁文件检查之后是 `uv sync --frozen` → `ty check` → `pytest`。前端按 `pnpm --dir client install --frozen-lockfile` → `pnpm --dir client run build` → `pnpm --dir client test` 执行（即 `client-checks`）；Rust 按 `cargo check --manifest-path client/src-tauri/Cargo.toml --locked` → `cargo test --manifest-path client/src-tauri/Cargo.toml --lib --locked` 执行（即 `rust-checks`）。`preflight` 另行校验 `.github/` 下的 YAML 语法，并在改动落到文档、`ai/`、`src/maapetit/mcp.py` 等路径时运行 `tests/test_docs_and_mcp.py`。
+
+若改动涉及 `client/src/` 前端代码，除上面三条前端命令外，还需在 PR 描述中**务必附上打包构建后的实际界面截图**；纯逻辑改动可用 `no-ui-change: <原因>` 豁免（见 `.github/workflows/pr-frontend-screenshot.yml`）。为新增的复杂识别逻辑、过滤规则或状态机补充对应的 `tests/test_*.py` 离线单测能显著加快合入速度。
 
 ### 游戏内实机运行验收
 

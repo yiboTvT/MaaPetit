@@ -13,7 +13,7 @@ MaaPetit runs as a single desktop process (`MaaPetit.exe`, built from the Tauri 
                          v                              v
 +-------------------------------------------------------------------------+
 |  Tauri 2 Rust Host (client/src-tauri, binary: mxu)                      |
-|  - commands/* (26 modules)     - Axum Web Server + /ws broadcast        |
+|  - commands/* (32 modules)     - Axum Web Server + /ws broadcast        |
 |  - WH_MOUSE_LL mouse_guard     - HDR WGC FP16 + D3D11 CS Tonemap Proxy  |
 |  - Incremental updater & multi-mirror speed switcher  - Sentry (no PII) |
 +------------------------------------+------------------------------------+
@@ -42,7 +42,7 @@ External setup sidecar (runs only when MaaPetit.exe is closed for writes):
 
 The frontend uses React 19, Vite, and Zustand stores, sharing the same bundle between the Tauri WebView2 window and the embedded Axum web server:
 
-- **Queue & configuration UI**: parses `interface.json` and its 10 imported JSON fragments at runtime, compiling user selections into `pipeline_override` payloads persisted in `config/mxu-MaaPetit.json`.
+- **Queue & configuration UI**: parses `interface.json` and its 12 imported JSON fragments at runtime, compiling user selections into `pipeline_override` payloads persisted in `config/mxu-MaaPetit.json`.
 - **Theme engine**: supports dark and light modes with 8 accent presets (`quece` default, `petit`, `starlight`, `sakura`, `terracotta`, `violet`, `twilight`, `crimson`) under `client/src/themes/presets/accents/`.
 - **Offline planning workbenches**: pure client-side calculators requiring no game connection:
   - `client/src/utils/cropPlantingData.ts`: 17 crops, 68 radiant crop kings, 153 fruit entries, 6 mutation color tags, 5-tier `RADIANT_PITY_TABLE`, and 12 planting progression levels (`PLANTING_LEVELS`).
@@ -53,7 +53,7 @@ The frontend uses React 19, Vite, and Zustand stores, sharing the same bundle be
 
 The Rust backend coordinates native OS hooks, MaaFramework FFI lifetimes, remote control, and updates:
 
-- **`src/commands/` (26 modules)**: Tauri command handlers covering MaaFramework lifecycle (`maa_core.rs`, `maa_agent.rs`), fishing harvest aggregation (`fishing_stats.rs`), update mirror probing and delta patching (`update.rs`, `update_mirrors.rs`), diagnostic bundles (`task_diagnostics.rs`, `diagnostic_upload.rs`), and telemetry (`telemetry.rs`).
+- **`src/commands/` (32 modules, declared in `commands/mod.rs`)**: Tauri command handlers covering MaaFramework lifecycle (`maa_core.rs`, `maa_agent.rs`), fishing harvest aggregation (`fishing_stats.rs`), update mirror probing and delta patching (`update.rs`, `update_mirrors.rs`), diagnostic bundles (`task_diagnostics.rs`, `diagnostic_upload.rs`), and telemetry (`telemetry.rs`).
 - **`src/mouse_guard.rs`**: hosts a low-level Windows mouse hook (`WH_MOUSE_LL`) controlled over named shared memory (`"MPMG"`, magic `0x4D50_4D47`) so background synthetic clicks are never deflected by physical mouse movement.
 - **`src/webview2/`**: detects missing Microsoft Edge WebView2 runtimes on clean Windows installations (`detection.rs`, `dialog.rs`, `install.rs`) and guides bootstrap installation.
 
@@ -80,7 +80,7 @@ Standard 8-bit window capture blows out highlights and shifts UI template colors
 
 ## Python 3.12 Agent Core (`maapetit.agent`)
 
-`main.py` (invoked via `python -m maapetit.agent <socket_id>`) resolves the app root via `maapetit.paths.app_root()`, sets `MAAFW_BINARY_PATH` to `<root>/maafw` when present, imports all 11 action modules and 1 recognition module, and connects `AgentServer` to the `<socket_id>` passed by MaaFramework.
+`main.py` (invoked via `python -m maapetit.agent <socket_id>`) resolves the app root via `maapetit.paths.app_root()`, sets `MAAFW_BINARY_PATH` to `<root>/maafw` when present, imports all 14 action modules and 1 recognition module, and connects `AgentServer` to the `<socket_id>` passed by MaaFramework.
 
 ### Execution Guards & Cooperative Control
 

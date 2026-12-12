@@ -15,7 +15,7 @@ This guide covers setting up a Windows x64 build machine, compiling the Tauri de
 
 ## Linux Development & Runtime (Experimental)
 
-Linux supports compiling and running the Tauri 2 (`WebKitGTK`) desktop client, connecting Linux controllers, and executing Python Agent tasks. Linux release archives and CI packaging are not yet generated, and `scripts/build.ps1` for Windows remains unchanged.
+Linux supports compiling and running the Tauri 2 (`WebKitGTK`) desktop client, connecting Linux controllers, and executing Python Agent tasks. No Linux **installer** is produced, but the release workflow attaches a `MaaPetit-*-linux-x86_64.tar.gz` portable archive to the same GitHub Release by calling `build-linux.yml` after `publish` (see [Testing, CI & Release](testing-and-ci.md)). `scripts/build.ps1` for Windows remains unchanged.
 
 ### System dependencies
 
@@ -80,7 +80,7 @@ pnpm run build:app                                      # release: client/src-ta
 - **Linux walkthrough for the redesigned UI (#297)** (2026-12-11, Fedora 45 / GNOME Shell 51.1 / Wayland / WebKitGTK 2.54.3 / 3072×1920 @2x):
   - Verified: `:has()`, `color-mix()`, `backdrop-filter`, `@container`, `dvh`, `light-dark()`, `oklch()`, `accent-color`, `scrollbar-width` all supported; the system dark mode (`gsettings color-scheme prefer-dark`) is picked up by WebKit; CJK glyphs render correctly with no tofu; 850 / 1024 / 1280 window widths show no horizontal overflow (`scrollWidth == innerWidth`); with native decorations `--mp-titlebar-height` stays 0 so onboarding and overlay layers align correctly.
   - **Not covered**: X11 sessions untested; tray icon visibility on GNOME without the AppIndicator extension untested; the real Portal screen-capture consent dialog untested.
-- **Linux ships no installable update package yet**: GitHub Releases contain Windows artifacts only (`.github/workflows/build-linux.yml` is manual), and MirrorChyan answers `os=linux` with `code 8001`. “Check for updates” therefore only compares versions on Linux and offers no download/install entry point; flip `platformHasInstallableUpdate()` in `client/src/services/updateService.ts` back to `true` once Linux packages are published.
+- **Linux ships no installable update package yet**: the only Linux artifact in a Release is the portable `MaaPetit-*-linux-x86_64.tar.gz` (built by `.github/workflows/build-linux.yml`, which `build-windows.yml` calls via `workflow_call` after `publish`, and which also supports manual `workflow_dispatch`) — there are no delta patches, checksum manifests, or installer, and MirrorChyan answers `os=linux` with `code 8001`. “Check for updates” therefore only compares versions on Linux and offers no download/install entry point; flip `platformHasInstallableUpdate()` in `client/src/services/updateService.ts` back to `true` once Linux packages are published.
 - **Global shortcuts are unreliable under Wayland**: the Linux backend of `tauri-plugin-global-shortcut` is an X11 `XGrabKey`, which cannot see Wayland-native windows — registration “succeeds” while nothing fires. The backend injects the session type into `window.__MAAPETIT_SESSION__` and the settings page warns accordingly, pointing at in-app buttons or the tray menu. Mouse side/middle buttons are Windows-only (`set_mouse_hotkeys` is entirely inside `#[cfg(windows)]`).
 - For controller selection, wrapping Flatpak launchers in host `gamescope`, and Portal permissions, see [Connection, Display & HDR](../manual/connection.md#linux-gnome-wayland-connection--verification) and [FAQ & Troubleshooting](../manual/faq.md#linux-gnome-wayland-troubleshooting).
 
@@ -145,14 +145,12 @@ Optional parameters on `scripts/build.ps1`:
 
 - **Embedded CPython** (`python_embed_sha256`): `python-{version}-embed-amd64.zip` from `.python-version`, configured with `python312._pth` enabling `Lib/site-packages` and `import site`.
 
-`pyproject.toml` and `uv.lock` are the single source of truth for Python dependencies and MaaFramework native libraries (6 runtime packages under `[project].dependencies`; release/dev tools such as `pillow` stay isolated in `[dependency-groups]` and never enter the shipped runtime):
+`pyproject.toml` and `uv.lock` are the single source of truth for Python dependencies and MaaFramework native libraries (4 runtime packages under `[project].dependencies`; release/dev tools such as `pillow` stay isolated in `[dependency-groups]` and never enter the shipped runtime):
 
 - `maafw==5.14.2` (`maa/bin/` native libraries moved directly into `maafw/`)
-- `MaaAgentBinary==1.0.1` (moved into `maafw/MaaAgentBinary/`)
+- `maaagentbinary==1.0.1` (moved into `maafw/MaaAgentBinary/`)
 - `numpy==1.26.4`
 - `opencv-python==4.10.0.84`
-- `scipy==1.13.1`
-- `StrEnum==0.4.15`
 
 `scripts/release.py` (Windows) and `scripts/package_linux.py` (Linux) export the locked runtime dependencies with `uv export --frozen --no-default-groups`, install verified binary wheels plus `maapetit` (`src/maapetit/`) via `uv pip install --target --require-hashes`, and promote `site-packages/maa/bin` and `MaaAgentBinary` into `maafw/` with `maafw/integrity.json` and `licenses/MaaFramework-LGPL-3.0.md` — no separate SDK archive download is needed.
 

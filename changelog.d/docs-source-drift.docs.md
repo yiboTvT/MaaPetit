@@ -1,0 +1,4 @@
+- 校正 `docs/{zh-cn,en-us}/develop/` 里与源码脱节的派生数字与描述：命令模块 26→32、注册动作 21→24、`main.py` 导入动作模块 11→14、`resource/pipeline` 5→6 个 JSON、运行时依赖 6→4 个（移除已不在 `pyproject.toml` 的 `scipy`/`StrEnum`）、`interface.json` import 10→12；Linux 构建描述改为「发版时由 `build-windows.yml` 调用 `build-linux.yml` 产出并挂载 tar.gz 便携包，仍无可安装更新包」。
+- `testing-and-ci.md` 的工作流表补齐 `build-linux.yml` 与 `antispam-guard.yml`，`mirrorchyan_*` 运行环境由 `ubuntu-latest` 更正为 `ubuntu-24.04`。
+- `contributing.md` 的「提交前必跑」命令补齐 `uv sync --frozen` / `ty check`、前端 install/build/test 与 Rust 的 `--lib --locked`，与 `ci.yml` 实际步骤对齐。
+- 新增 `tests/test_docs_source_numbers.py`：从源码重算命令模块数、注册动作数、`main.py` 导入模块数、pipeline JSON 数、运行时依赖数、`interface.json` import 数与工作流清单，任一数字与文档不一致即失败。
